@@ -1,0 +1,17 @@
+
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.filko.autofactory'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.filko.autofactory'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '1.0'
+    }
+}
