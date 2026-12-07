@@ -1,5 +1,3 @@
-
-
 package com.filko.autofactory;
 
 import android.app.Activity;
@@ -7,11 +5,10 @@ import android.content.Intent;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
-import android.net.Uri;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
@@ -36,46 +33,32 @@ public class MainActivity extends Activity {
         Button overlay = new Button(this);
         overlay.setText("ЗАПУСТИТЬ ПЛАВАЮЩУЮ ПАНЕЛЬ");
 
-        Button permission = new Button(this);
-        permission.setText("РАЗРЕШИТЬ ОТОБРАЖЕНИЕ ПОВЕРХ ОКОН");
-
         Button capture = new Button(this);
         capture.setText("РАЗРЕШИТЬ ЗАХВАТ ЭКРАНА");
 
         layout.addView(title);
         layout.addView(status);
         layout.addView(overlay);
-        layout.addView(permission);
         layout.addView(capture);
 
         setContentView(layout);
 
-        permission.setOnClickListener(v -> {
-            if (!Settings.canDrawOverlays(this)) {
-                Intent intent = new Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + getPackageName())
-                );
-                startActivity(intent);
-            } else {
-                status.setText("Разрешение поверх окон уже выдано");
-            }
-        });
-
         overlay.setOnClickListener(v -> {
-            if (Settings.canDrawOverlays(this)) {
+            if (android.provider.Settings.canDrawOverlays(this)) {
                 startService(new Intent(this, OverlayService.class));
-                status.setText("Плавающая панель запущена");
             } else {
-                status.setText("Сначала разреши отображение поверх окон");
+                Intent permission = new Intent(
+                    android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    android.net.Uri.parse("package:" + getPackageName())
+                );
+                startActivity(permission);
             }
         });
 
         capture.setOnClickListener(v -> {
             MediaProjectionManager manager =
                 (MediaProjectionManager) getSystemService(
-                    MEDIA_PROJECTION_SERVICE
-                );
+                    MEDIA_PROJECTION_SERVICE);
 
             startActivityForResult(
                 manager.createScreenCaptureIntent(),
@@ -93,18 +76,15 @@ public class MainActivity extends Activity {
         if (requestCode == CAPTURE_REQUEST) {
             if (resultCode == RESULT_OK && data != null) {
                 Intent service = new Intent(
-                    this, ScreenCaptureService.class
-                );
+                    this, ScreenCaptureService.class);
 
                 service.putExtra(
                     ScreenCaptureService.EXTRA_RESULT_CODE,
-                    resultCode
-                );
+                    resultCode);
 
                 service.putExtra(
                     ScreenCaptureService.EXTRA_RESULT_DATA,
-                    data
-                );
+                    data);
 
                 if (Build.VERSION.SDK_INT >= 26) {
                     startForegroundService(service);
@@ -112,9 +92,9 @@ public class MainActivity extends Activity {
                     startService(service);
                 }
 
-                status.setText("Захват экрана включён");
+                status.setText("Статус: захват экрана включён");
             } else {
-                status.setText("Захват экрана отменён");
+                status.setText("Статус: разрешение не выдано");
             }
         }
     }
